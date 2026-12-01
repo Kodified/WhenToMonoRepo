@@ -1,0 +1,849 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Monorepo vs. Polyrepo | Architectural Decision Framework</title><meta name="description" content="An enterprise architecture decision framework for evaluating monorepo adoption, engineering costs, risks, and readiness."><style>
+:root{color-scheme:light;--bg:#f4f6f9;--paper:#fff;--ink:#1c293b;--muted:#586779;--line:#dce3eb;--accent:#245f86;--tint:#eef5fa;--good:#17684e;--risk:#a13d35;--warn:#94620d;--soft:#f7f9fc;--shadow:0 4px 20px #142c4710}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}a{color:var(--accent)}button,input{font:inherit}button{cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:white;padding:8px 14px;border-radius:7px;font-weight:650;white-space:nowrap}button.secondary{background:var(--paper);color:var(--accent);border-color:var(--line)}button:hover{filter:brightness(.95)}:focus-visible{outline:3px solid #64a8db;outline-offset:3px}.layout{max-width:1500px;margin:auto;display:grid;grid-template-columns:270px minmax(0,1fr);gap:32px;padding:26px 34px 60px}.sidebar{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow:auto;padding:8px 12px 12px 0}.brand{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);font-weight:800;margin-bottom:8px}.sidebar h2{font-size:19px;line-height:1.25;margin:0 0 20px}.sidebar nav{display:grid;gap:3px}.sidebar nav a{display:flex;gap:10px;align-items:baseline;font-size:13px;line-height:1.4;text-decoration:none;color:var(--muted);padding:8px 9px;border-radius:6px}.sidebar nav a span{font-size:11px;color:var(--accent);font-variant-numeric:tabular-nums}.sidebar nav a:hover,.sidebar nav a.active{background:var(--tint);color:var(--accent)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}.actions button{font-size:12px}.hero{background:#142d47;color:#fff;border-radius:14px;padding:36px 40px;margin-bottom:20px;position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:280px;height:280px;border:1px solid #ffffff19;border-radius:50%;right:-80px;top:-130px;box-shadow:0 0 0 36px #ffffff08,0 0 0 72px #ffffff06;pointer-events:none}.hero .brand{color:#a8cde5}.hero h1{font-size:clamp(29px,4vw,47px);line-height:1.12;letter-spacing:-.04em;margin:12px 0 15px;max-width:800px}.hero p{color:#c8d8e8;font-size:16px;max-width:730px;margin:0}.hero-meta{display:flex;flex-wrap:wrap;gap:18px;margin-top:24px;color:#dce9f3;font-size:12px}.hero-meta span{border-top:1px solid #ffffff38;padding-top:8px}main{min-width:0}section{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:26px 30px;margin-bottom:18px;box-shadow:var(--shadow);scroll-margin-top:12px}.section-heading{display:flex;align-items:baseline;gap:13px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:18px}.section-no{font-size:13px;font-weight:800;letter-spacing:.06em;color:var(--accent)}h2{font-size:23px;letter-spacing:-.025em;line-height:1.3;margin:0}h3{font-size:19px;line-height:1.4;margin:32px 0 10px;letter-spacing:-.015em}h3 strong{font-weight:700}p{margin:10px 0 14px}strong{font-weight:700}ul{padding-left:24px}.table-wrap{overflow-x:auto;margin:16px 0 20px;border:1px solid var(--line);border-radius:8px}table{border-collapse:collapse;width:100%;text-align:left;font-size:14px;line-height:1.48}th,td{padding:11px 14px;vertical-align:top;border-bottom:1px solid var(--line)}th{background:var(--tint);color:var(--accent);font-size:12px;letter-spacing:.025em;text-transform:uppercase}td:first-child{font-weight:550}tr:last-child td{border-bottom:0}tbody tr:nth-child(even){background:var(--soft)}.decision-table th:first-child{color:var(--good)}.decision-table th:last-child{color:var(--risk)}.decision-table td{width:50%}.impact,.important,.recommendation{border-left:4px solid var(--accent);background:var(--tint);padding:12px 15px;border-radius:0 7px 7px 0;margin:16px 0 22px}.impact{border-color:#a87b31;background:var(--soft)}.important{border-color:#b84e43}.recommendation{font-size:16px}.diagram{border:1px solid var(--line);border-radius:9px;background:var(--soft);padding:17px;margin:18px 0}.diagram figcaption{font-size:13px;letter-spacing:.015em;font-weight:750;color:var(--accent);margin-bottom:13px}.node{border:1px solid var(--line);border-radius:7px;padding:11px 8px;background:var(--paper);text-align:center;min-width:0;line-height:1.35;font-size:13px}.node small{display:block;color:var(--muted);margin-top:5px;font-size:11px}.node.good{border-color:#76a996}.node.warn{border-color:#d4af67}.node.risk{border-color:#d99890}.node.muted{opacity:.75}.fan>.node{max-width:380px;margin:auto}.nodes{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}.nodes.six{grid-template-columns:repeat(3,1fr)}.connector{text-align:center;font-size:24px;color:var(--accent);line-height:1.25;padding:4px}.diagram-note{font-size:12px;color:var(--muted);margin:12px 0 0}.boundary-svg{width:100%;max-height:210px;display:block}.svg-node{fill:var(--paper);stroke:#a1adba}.flowline{display:flex;align-items:stretch;gap:5px}.flowline .node{flex:1;display:grid;place-content:center}.flowarrow{align-self:center;color:var(--accent)}.domains{grid-template-columns:1fr 1fr}.domain{border:1px dashed #a1adba;padding:12px;border-radius:8px;text-align:center;display:grid;gap:8px}.independent{margin-top:12px}.widget{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--soft);margin-top:15px}.widget h3{margin:0 0 5px}.widget-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:15px}.widget-head p{font-size:13px;color:var(--muted);margin:0}.calc-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:25px}.range-row{margin-bottom:12px}.range-row label{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:600}.range-row output{color:var(--accent);white-space:nowrap}input[type=range]{width:100%;accent-color:var(--accent);margin:7px 0}.inputs{display:grid;gap:7px;align-content:start}.inputs label{font-size:12px;font-weight:650}.inputs input{width:100%;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:9px 10px;margin-bottom:6px}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}.metric{background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:12px;display:flex;flex-direction:column;gap:4px}.metric span{font-size:12px;color:var(--muted)}.metric strong{font-size:clamp(19px,2.2vw,27px);letter-spacing:-.04em;line-height:1.2;font-variant-numeric:tabular-nums}.positive{color:var(--good)}.negative{color:var(--risk)}.bar-label{display:flex;justify-content:space-between;font-size:13px;margin-top:8px}.track{height:10px;background:var(--line);border-radius:10px;overflow:hidden;margin:6px 0 10px}.bar{height:100%;border-radius:10px;transition:width .15s}.cost{background:#71849b}.benefit{background:#398b73}.fineprint{font-size:12px;color:var(--muted);margin-bottom:0}progress{width:100%;height:12px;accent-color:var(--good)}.check-list{display:grid;grid-template-columns:1fr 1fr;gap:7px 12px;margin:16px 0}.check{display:flex;align-items:flex-start;gap:9px;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:10px;font-size:13px;cursor:pointer}.check input{accent-color:var(--good);width:17px;height:17px;flex:none;margin:2px 0}.check:has(input:checked){border-color:#76a996}.check-status{border-top:1px solid var(--line);padding-top:14px;display:flex;align-items:center;justify-content:space-between;gap:12px}.check-status p{font-size:13px;color:var(--muted);margin:4px 0}.position{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:7px;padding:18px;background:var(--soft)}.position h3{margin-top:0}footer{color:var(--muted);font-size:12px;padding:5px 8px}.skip{position:absolute;left:12px;top:-100px;background:var(--paper);padding:8px;z-index:9}.skip:focus{top:10px}html[data-theme=dark]{color-scheme:dark;--bg:#101925;--paper:#172333;--ink:#e5edf5;--muted:#aab9c9;--line:#35465b;--accent:#9ac7e6;--tint:#20374b;--good:#83d3b5;--risk:#f1a59b;--warn:#e4bd78;--soft:#1b2a3c;--shadow:none}html[data-theme=dark] button:not(.secondary){background:#316a91;color:#fff;border-color:#316a91}@media(max-width:1000px){.layout{grid-template-columns:215px minmax(0,1fr);gap:18px;padding:20px}.sidebar nav a{font-size:12px}section{padding:22px}.hero{padding:30px}.calc-grid{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}}@media(max-width:700px){.layout{display:block;padding:12px}.sidebar{position:static;max-height:none;padding:6px 4px 14px}.sidebar h2{display:none}.sidebar nav{display:flex;overflow:auto;gap:5px;padding-bottom:4px}.sidebar nav a{flex:none;background:var(--paper);border:1px solid var(--line);max-width:200px}.actions{margin-top:10px}.hero{padding:24px 20px}.hero h1{font-size:31px}.hero-meta{gap:10px}section{padding:18px 15px}.section-heading{gap:9px}h2{font-size:20px}h3{font-size:17px}.table-wrap table{min-width:430px}.widget{padding:13px}.check-list{grid-template-columns:1fr}.widget-head,.check-status{flex-wrap:wrap}.flowline{flex-wrap:wrap}.flowline .node{flex-basis:25%}.nodes.six{grid-template-columns:repeat(2,1fr)}.domains{grid-template-columns:1fr 1fr}.diagram{padding:12px}.metrics{gap:7px}.metric{padding:9px}}@media print{html{color-scheme:light!important;--bg:#fff!important;--paper:#fff!important;--ink:#111!important;--muted:#444!important;--line:#ccc!important;--accent:#245f86!important;--tint:#eef5fa!important;--soft:#f8f8f8!important}body{font-size:11pt}.layout{display:block;padding:0}.sidebar,.actions,button,.skip{display:none!important}.hero{background:white!important;color:#142d47;padding:0 0 15px;border-bottom:2px solid #142d47;border-radius:0}.hero p,.hero .brand,.hero-meta{color:#42566b}.hero:after{display:none}section{border:0;box-shadow:none;padding:10px 0;margin:0 0 10px}.section-heading,h3{break-after:avoid}.table-wrap{overflow:visible}table{font-size:10pt}tr,.diagram,.metric,.impact,.important,.recommendation{break-inside:avoid}thead{display:table-header-group}.widget{break-inside:auto}.range-row input[type=range]{display:none}.check-list{grid-template-columns:1fr 1fr}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style></head><body><a class="skip" href="#main">Skip to content</a><div class="layout"><aside class="sidebar"><div class="brand">Enterprise architecture</div><h2>Repository strategy</h2><nav aria-label="Table of contents"><a href="#section-1"><span>01</span>Executive summary</a><a href="#section-2"><span>02</span>When to use and not to use a monorepo</a><a href="#section-3"><span>03</span>Implementation challenges and pain points</a><a href="#section-4"><span>04</span>Additional engineering responsibilities</a><a href="#section-5"><span>05</span>Monorepo vs. polyrepo comparison</a><a href="#section-6"><span>06</span>Total cost of ownership</a><a href="#section-7"><span>07</span>Architectural readiness assessment</a><a href="#section-8"><span>08</span>Recommended enterprise repository strategy</a><a href="#section-9"><span>09</span>Measuring adoption success</a><a href="#section-10"><span>10</span>Proposed enterprise architecture position</a><a href="#section-11"><span>11</span>Key architectural principles</a></nav><div class="actions"><button class="secondary" id="theme" aria-pressed="false">Dark mode</button><button class="secondary" id="print">Print / Save PDF</button></div></aside><main id="main"><header class="hero"><div class="brand">Architecture decision framework</div><h1>Monorepo vs. Polyrepo</h1><p>A practical enterprise framework for evaluating repository strategy, implementation complexity, operating cost and engineering readiness.</p><div class="hero-meta"><span>11 decision sections</span><span>7 implementation risk areas</span><span>16 readiness criteria</span></div></header><section id="section-1" aria-labelledby="heading-1"><div class="section-heading"><span class="section-no">01</span><h2 id="heading-1">Executive summary</h2></div><p>Monorepo adoption should be treated as an <strong>architectural, organizational and operating model decision</strong>, rather than simply a source code management preference.</p>
+<p>While monorepos provide benefits in code sharing, discoverability, standardization and coordinated development, they also introduce significant complexities in release management, dependency governance, architectural boundaries, security, AI-assisted development and CI/CD orchestration.</p>
+<p>Many complexities are not eliminated through repository consolidation. Instead, they are transferred from individual application repositories into shared engineering infrastructure, tooling and governance.</p>
+<p class="recommendation"><strong>A monorepo should only be adopted when its measurable engineering and business benefits outweigh its implementation complexity, ongoing operational costs and organizational constraints.</strong></p>
+</section><section id="section-2" aria-labelledby="heading-2"><div class="section-heading"><span class="section-no">02</span><h2 id="heading-2">When to use and not to use a monorepo</h2></div><div aria-label="Comparison table" class="table-wrap" role="region" tabindex="0"><table class="decision-table">
+<thead>
+<tr>
+<th scope="col">Use a monorepo when</th>
+<th scope="col">Avoid a monorepo when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Applications share significant business logic</td>
+<td>Applications are functionally independent</td>
+</tr>
+<tr>
+<td>Applications share a common technology stack</td>
+<td>Applications have divergent technology stacks</td>
+</tr>
+<tr>
+<td>Cross-application changes are frequent</td>
+<td>Cross-application changes are infrequent</td>
+</tr>
+<tr>
+<td>Teams share ownership and responsibilities</td>
+<td>Teams operate independently</td>
+</tr>
+<tr>
+<td>Applications have compatible release lifecycles</td>
+<td>Applications have significantly different release lifecycles</td>
+</tr>
+<tr>
+<td>Shared components are frequently modified</td>
+<td>Shared components have stable, versioned interfaces</td>
+</tr>
+<tr>
+<td>Security requirements are compatible</td>
+<td>Strict source-code isolation is required</td>
+</tr>
+<tr>
+<td>Platform engineering capabilities are mature</td>
+<td>Platform engineering capacity is limited</td>
+</tr>
+<tr>
+<td>Technology modernization is coordinated</td>
+<td>Applications have independent modernization roadmaps</td>
+</tr>
+<tr>
+<td>Broad AI context provides measurable value</td>
+<td>AI access must be restricted by application or domain</td>
+</tr>
+</tbody>
+</table></div>
+</section><section id="section-3" aria-labelledby="heading-3"><div class="section-heading"><span class="section-no">03</span><h2 id="heading-3">Implementation challenges and pain points</h2></div><h3 id="section-3-1"><strong>3.1. Release coordination</strong></h3>
+<p>A single repository does not imply a single release lifecycle. Applications may have different business priorities, release schedules, approval processes and production readiness requirements.</p><figure class="diagram"><figcaption>One shared change, different release lifecycles</figcaption><div class="fan"><div class="node warn"><b>Shared library change</b><small>Breaking change</small></div><div aria-hidden="true" class="connector">↓</div><div class="nodes"><div class="node good"><b>Application A</b><small>Weekly releases · Ready</small></div><div class="node warn"><b>Application B</b><small>Monthly releases · Pending QA</small></div><div class="node warn"><b>Application C</b><small>Quarterly releases · Release freeze</small></div></div></div><p class="diagram-note">Different release lifecycles require explicit coordination.</p></figure>
+<div aria-label="Comparison table" class="table-wrap" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Pain point</th>
+<th scope="col">Additional implementation required</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Independent release schedules</td>
+<td>Application-specific release pipelines</td>
+</tr>
+<tr>
+<td>Shared library changes</td>
+<td>Downstream dependency and impact analysis</td>
+</tr>
+<tr>
+<td>Independent versioning</td>
+<td>Application-specific versioning, tagging and changelogs</td>
+</tr>
+<tr>
+<td>Emergency hotfixes</td>
+<td>Isolated hotfix and release mechanisms</td>
+</tr>
+<tr>
+<td>Rollback complexity</td>
+<td>Independently versioned, immutable artifacts</td>
+</tr>
+<tr>
+<td>Different approval processes</td>
+<td>Application-specific deployment gates</td>
+</tr>
+<tr>
+<td>Breaking changes</td>
+<td>Backward compatibility and migration strategies</td>
+</tr>
+<tr>
+<td>Release freezes</td>
+<td>Mechanisms to prevent unintended deployments</td>
+</tr>
+<tr>
+<td>Release traceability</td>
+<td>Mapping application versions to repository commits</td>
+</tr>
+<tr>
+<td>Concurrent releases</td>
+<td>Release orchestration and concurrency controls</td>
+</tr>
+</tbody>
+</table></div>
+<p class="impact"><strong>Business impact:</strong> Increased release management overhead, cross-team dependencies and potential delays in time to market.</p>
+<h3 id="section-3-2"><strong>3.2. AI boundaries and context management</strong></h3>
+<p>Providing AI coding agents with access to an entire monorepo can improve code discoverability but also introduces risks related to excessive context, unintended modifications, unauthorized access and architectural violations.</p>
+<div aria-label="Comparison table" class="table-wrap" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Pain point</th>
+<th scope="col">Additional implementation required</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Excessive AI context</td>
+<td>Application-specific context and indexing strategies</td>
+</tr>
+<tr>
+<td>Modification of unrelated applications</td>
+<td>Scoped execution environments and change validation</td>
+</tr>
+<tr>
+<td>Exposure of sensitive source code</td>
+<td>Enforced access controls and isolation</td>
+</tr>
+<tr>
+<td>Conflicting application standards</td>
+<td>Application-specific AI instructions</td>
+</tr>
+<tr>
+<td>Incorrect cross-domain code reuse</td>
+<td>Automated dependency and architecture validation</td>
+</tr>
+<tr>
+<td>Unintended large-scale refactoring</td>
+<td>Change-scope restrictions and review controls</td>
+</tr>
+<tr>
+<td>Increased token consumption</td>
+<td>Context filtering and retrieval optimization</td>
+</tr>
+<tr>
+<td>AI-generated architectural violations</td>
+<td>Automated architecture fitness functions</td>
+</tr>
+<tr>
+<td>Unauthorized tool usage</td>
+<td>Scoped MCP, API and external tool permissions</td>
+</tr>
+<tr>
+<td>Inconsistent AI behavior</td>
+<td>Centralized and application-specific instruction governance</td>
+</tr>
+<tr>
+<td>AI-generated changes across ownership boundaries</td>
+<td>Mandatory owner reviews</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="diagram"><figcaption>Unrestricted AI context</figcaption><div class="fan"><div class="node"><b>AI coding agent</b></div><div aria-hidden="true" class="connector">↓</div><div class="nodes"><div class="node risk"><b>Customer</b><small>In scope</small></div><div class="node risk"><b>Payments</b><small>In scope</small></div><div class="node risk"><b>Admin</b><small>In scope</small></div><div class="node risk"><b>Shared</b><small>In scope</small></div></div></div></figure>
+<figure class="diagram"><figcaption>Governed AI context</figcaption><div class="fan"><div class="node"><b>AI coding agent</b></div><div aria-hidden="true" class="connector">↓</div><div class="node good"><b>Enforced access and scope controls</b><small>Permissions · Context · Validation</small></div><div aria-hidden="true" class="connector">↓</div><div class="nodes"><div class="node good"><b>Customer</b><small>Allowed</small></div><div class="node muted"><b>Payments</b><small>Restricted</small></div><div class="node muted"><b>Admin</b><small>Restricted</small></div><div class="node muted"><b>Shared</b><small>Restricted</small></div></div></div></figure>
+<p class="important"><strong>Important:</strong> AI instruction files, ignore files and CODEOWNERS are not security boundaries. Actual isolation requires enforceable permissions and execution-level restrictions.</p>
+<p class="impact"><strong>Business impact:</strong> Additional security governance, compliance exposure, AI configuration maintenance and code review overhead.</p>
+<h3 id="section-3-3"><strong>3.3. Dependency management</strong></h3>
+<p>Monorepos can simplify dependency installation and discovery while increasing the complexity of dependency compatibility, governance and modernization.</p><figure class="diagram"><figcaption>Different framework versions, shared library</figcaption><div class="nodes"><div class="node"><b>Customer app</b><small>React 19</small></div><div class="node"><b>Admin app</b><small>React 18</small></div><div class="node"><b>Legacy app</b><small>React 17</small></div></div><div aria-hidden="true" class="connector">↓</div><div class="node warn"><b>Shared component library</b><small>Multiple compatibility requirements</small></div><div aria-hidden="true" class="connector">↓</div><div class="node"><b>Compatibility testing · Version policies · Migration</b></div></figure>
+<div aria-label="Comparison table" class="table-wrap" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Pain point</th>
+<th scope="col">Additional implementation required</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Different framework versions</td>
+<td>Version compatibility policies</td>
+</tr>
+<tr>
+<td>Conflicting peer dependencies</td>
+<td>Dependency resolution and validation</td>
+</tr>
+<tr>
+<td>Shared dependency upgrades</td>
+<td>Regression testing across affected applications</td>
+</tr>
+<tr>
+<td>Shared lockfile changes</td>
+<td>Resolution validation and merge conflict management</td>
+</tr>
+<tr>
+<td>Security vulnerability remediation</td>
+<td>Coordinated dependency upgrades</td>
+</tr>
+<tr>
+<td>Legacy application compatibility</td>
+<td>Version exceptions and compatibility layers</td>
+</tr>
+<tr>
+<td>Circular dependencies</td>
+<td>Automated dependency graph validation</td>
+</tr>
+<tr>
+<td>Undeclared dependencies</td>
+<td>Dependency validation and isolated builds</td>
+</tr>
+<tr>
+<td>Dependency version drift</td>
+<td>Centralized version policies</td>
+</tr>
+<tr>
+<td>Breaking internal library changes</td>
+<td>Versioning and backward compatibility</td>
+</tr>
+<tr>
+<td>Technology modernization</td>
+<td>Cross-application migration planning</td>
+</tr>
+<tr>
+<td>Dependency ownership</td>
+<td>Explicit ownership and maintenance responsibilities</td>
+</tr>
+</tbody>
+</table></div>
+<p>Although modern package managers support multiple dependency versions, shared libraries must still manage compatibility with their consumers.</p>
+<p class="impact"><strong>Business impact:</strong> Increased modernization costs, upgrade coordination, regression testing and potential delays in adopting new technologies.</p>
+<h3 id="section-3-4"><strong>3.4. Enforcing architectural and module boundaries</strong></h3>
+<p>Separate repositories provide a natural source-code boundary. Within a monorepo, that boundary must be explicitly designed and enforced.</p>
+<p>A folder structure alone does not constitute an architecture.</p>
+<figure class="diagram"><figcaption>Without boundary enforcement</figcaption><svg aria-label="Four modules with uncontrolled cross-dependencies" class="boundary-svg" role="img" viewbox="0 0 580 210"><defs><marker id="arrow" markerheight="7" markerwidth="7" orient="auto" refx="6" refy="3"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#b84e43"></path></marker></defs><g fill="none" marker-end="url(#arrow)" stroke="#b84e43" stroke-width="2"><path d="M170 43 H410"></path><path d="M95 66 V145"></path><path d="M170 65 L410 145"></path><path d="M410 65 L170 145"></path><path d="M485 66 V145"></path><path d="M170 168 H410"></path></g><g class="svg-node"><rect height="46" rx="8" width="150" x="20" y="20"></rect><rect height="46" rx="8" width="150" x="410" y="20"></rect><rect height="46" rx="8" width="150" x="20" y="145"></rect><rect height="46" rx="8" width="150" x="410" y="145"></rect></g><g fill="currentColor" font-size="15" text-anchor="middle"><text x="95" y="48">Customer</text><text x="485" y="48">Payments</text><text x="95" y="173">Orders</text><text x="485" y="173">Shared</text></g><rect fill="#b84e43" height="28" rx="5" width="174" x="203" y="92"></rect><text fill="white" font-size="13" text-anchor="middle" x="290" y="110">Uncontrolled coupling</text></svg></figure>
+<figure class="diagram"><figcaption>With boundary enforcement</figcaption><div class="nodes"><div class="node"><b>Customer</b><small>Public API</small></div><div class="node"><b>Payments</b><small>Public API</small></div><div class="node"><b>Orders</b><small>Public API</small></div></div><div aria-hidden="true" class="connector">↓</div><div class="node good"><b>Approved shared libraries</b><small>Explicit dependency contracts</small></div></figure>
+<div aria-label="Comparison table" class="table-wrap" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Pain point</th>
+<th scope="col">Additional implementation required</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Direct imports between applications</td>
+<td>Restricted import rules</td>
+</tr>
+<tr>
+<td>Access to internal implementations</td>
+<td>Explicit public package entry points</td>
+</tr>
+<tr>
+<td>Cross-domain business logic reuse</td>
+<td>Domain-driven dependency constraints</td>
+</tr>
+<tr>
+<td>Circular dependencies</td>
+<td>Automated dependency graph checks</td>
+</tr>
+<tr>
+<td>Architectural erosion</td>
+<td>Automated architecture fitness functions</td>
+</tr>
+<tr>
+<td>Uncontrolled shared libraries</td>
+<td>Shared library admission criteria</td>
+</tr>
+<tr>
+<td>Inconsistent module organization</td>
+<td>Standardized scaffolding and generators</td>
+</tr>
+<tr>
+<td>Unauthorized cross-team modifications</td>
+<td>Ownership-based review requirements</td>
+</tr>
+<tr>
+<td>Architecture rule exceptions</td>
+<td>Exception approval and expiry processes</td>
+</tr>
+<tr>
+<td>Violation of architectural layers</td>
+<td>Automated layering and dependency rules</td>
+</tr>
+<tr>
+<td>Increasing coupling over time</td>
+<td>Continuous architecture monitoring</td>
+</tr>
+</tbody>
+</table></div>
+<p class="impact"><strong>Business impact:</strong> Increased architecture governance, platform engineering responsibilities and technical debt if controls are not properly implemented.</p>
+<h3 id="section-3-5"><strong>3.5. Increased blast radius</strong></h3>
+<p>Shared dependencies, root-level configurations and common build infrastructure can increase the number of applications affected by a single change.</p><figure class="diagram"><figcaption>Potential scope of a shared configuration failure</figcaption><div class="fan"><div class="node risk"><b>Shared configuration</b><small>Incorrect update</small></div><div aria-hidden="true" class="connector">↓</div><div class="nodes six"><div class="node risk"><b>App A</b><small>Potential impact</small></div><div class="node risk"><b>App B</b><small>Potential impact</small></div><div class="node risk"><b>App C</b><small>Potential impact</small></div><div class="node risk"><b>App D</b><small>Potential impact</small></div><div class="node risk"><b>App E</b><small>Potential impact</small></div><div class="node risk"><b>App F</b><small>Potential impact</small></div></div></div></figure>
+<p>A single shared configuration failure can disrupt multiple application builds.</p>
+<div aria-label="Comparison table" class="table-wrap" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Pain point</th>
+<th scope="col">Additional implementation required</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shared library regression</td>
+<td>Test all affected consumers</td>
+</tr>
+<tr>
+<td>Root configuration failure</td>
+<td>Protect shared configurations</td>
+</tr>
+<tr>
+<td>Dependency resolution failure</td>
+<td>Dependency integrity validation</td>
+</tr>
+<tr>
+<td>Broken main branch</td>
+<td>Merge queues and pre-merge validation</td>
+</tr>
+<tr>
+<td>Faulty deployment</td>
+<td>Isolated deployments and canary releases</td>
+</tr>
+<tr>
+<td>Difficult rollback</td>
+<td>Immutable application-specific artifacts</td>
+</tr>
+<tr>
+<td>Compromised CI credentials</td>
+<td>Application-specific secrets and permissions</td>
+</tr>
+<tr>
+<td>Large AI-generated changes</td>
+<td>Change-impact analysis and scope validation</td>
+</tr>
+<tr>
+<td>Shared infrastructure outage</td>
+<td>Recovery mechanisms and infrastructure resilience</td>
+</tr>
+<tr>
+<td>Common tooling failure</td>
+<td>Compatibility testing and controlled rollout</td>
+</tr>
+<tr>
+<td>Cross-application regression</td>
+<td>Dependency-aware quality gates</td>
+</tr>
+</tbody>
+</table></div>
+<p>Repository consolidation does not inherently increase production blast radius. However, poorly controlled shared dependencies, credentials and infrastructure can create correlated failures.</p>
+<p class="impact"><strong>Business impact:</strong> Increased operational risk, regression testing requirements and potential incident severity.</p>
+<h3 id="section-3-6"><strong>3.6. Loss of team autonomy</strong></h3>
+<p>Independent product teams should be able to make technical decisions and deliver business value without unnecessary dependencies on other teams.</p>
+<p>Monorepos can introduce centralization that undermines this independence.</p>
+<div aria-label="Comparison table" class="table-wrap" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Pain point</th>
+<th scope="col">Additional implementation required</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shared framework decisions</td>
+<td>Technology governance and exception policies</td>
+</tr>
+<tr>
+<td>Common tooling upgrades</td>
+<td>Cross-team change coordination</td>
+</tr>
+<tr>
+<td>Shared repository configuration</td>
+<td>Delegated ownership and protected settings</td>
+</tr>
+<tr>
+<td>Cross-team PR approvals</td>
+<td>Defined review responsibilities and SLAs</td>
+</tr>
+<tr>
+<td>Shared CI/CD infrastructure</td>
+<td>Platform engineering support commitments</td>
+</tr>
+<tr>
+<td>Different engineering practices</td>
+<td>Application-level configuration overrides</td>
+</tr>
+<tr>
+<td>Centralized technical decisions</td>
+<td>Decision rights and escalation processes</td>
+</tr>
+<tr>
+<td>Independent modernization</td>
+<td>Support for technology coexistence</td>
+</tr>
+<tr>
+<td>Competing team priorities</td>
+<td>Cross-team planning and prioritization</td>
+</tr>
+<tr>
+<td>Shared library ownership disputes</td>
+<td>Explicit accountability and ownership</td>
+</tr>
+<tr>
+<td>Repository-wide standards</td>
+<td>Governance and exception management</td>
+</tr>
+<tr>
+<td>Dependence on platform teams</td>
+<td>Self-service engineering capabilities</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Example:</strong> One team wants to upgrade its application framework, but shared libraries and tooling are incompatible with the target version. The team must either coordinate changes across other applications or maintain additional compatibility mechanisms.</p>
+<p class="impact"><strong>Business impact:</strong> Reduced delivery autonomy, increased organizational dependencies, slower decision-making and potential platform engineering bottlenecks.</p>
+<h3 id="section-3-7"><strong>3.7. Slow and complex CI/CD pipelines</strong></h3>
+<p>A typical polyrepo pipeline already knows which application it is responsible for. A monorepo pipeline must frequently determine which applications, libraries and dependent systems are affected by a change.</p>
+<figure class="diagram"><figcaption>Typical polyrepo CI/CD</figcaption><div class="flowline"><div class="node"><b>Commit</b></div><span aria-hidden="true" class="flowarrow">→</span><div class="node"><b>Build</b></div><span aria-hidden="true" class="flowarrow">→</span><div class="node"><b>Test</b></div><span aria-hidden="true" class="flowarrow">→</span><div class="node"><b>Deploy</b></div></div></figure>
+<figure class="diagram"><figcaption>Dependency-aware monorepo CI/CD</figcaption><div class="flowline"><div class="node"><b>Commit</b></div><span aria-hidden="true" class="flowarrow">→</span><div class="node"><b>Detect changes</b></div><span aria-hidden="true" class="flowarrow">→</span><div class="node"><b>Analyze dependencies</b></div><span aria-hidden="true" class="flowarrow">→</span><div class="node"><b>Identify affected projects</b></div><span aria-hidden="true" class="flowarrow">→</span><div class="node"><b>Resolve cache and task order</b></div></div><div aria-hidden="true" class="connector">↓</div><div class="nodes"><div class="node good"><b>Application A</b><small>Build · Test · Deploy if approved</small></div><div class="node good"><b>Application B</b><small>Build · Test · Deploy if approved</small></div><div class="node muted"><b>Application C</b><small>Unaffected · Skip</small></div></div></figure>
+<p>Selective execution reduces unnecessary work but requires additional orchestration and maintenance.</p>
+<div aria-label="Comparison table" class="table-wrap" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Pain point</th>
+<th scope="col">Additional implementation required</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unnecessary application builds</td>
+<td>Affected-project detection</td>
+</tr>
+<tr>
+<td>Unnecessary test execution</td>
+<td>Dependency-aware test selection</td>
+</tr>
+<tr>
+<td>Long dependency installation</td>
+<td>Dependency caching and filtered installation</td>
+</tr>
+<tr>
+<td>Shared library changes</td>
+<td>Transitive dependency analysis</td>
+</tr>
+<tr>
+<td>Large testing workloads</td>
+<td>Distributed execution and test sharding</td>
+</tr>
+<tr>
+<td>Incorrect cache results</td>
+<td>Accurate task input and output configuration</td>
+</tr>
+<tr>
+<td>External testing services</td>
+<td>Conditional job orchestration</td>
+</tr>
+<tr>
+<td>Shared pipeline failures</td>
+<td>Isolated application-specific jobs</td>
+</tr>
+<tr>
+<td>Increased compute consumption</td>
+<td>Infrastructure monitoring and optimization</td>
+</tr>
+<tr>
+<td>Incorrectly skipped tests</td>
+<td>Conservative fallback validation</td>
+</tr>
+<tr>
+<td>High concurrent PR volume</td>
+<td>Merge queues and concurrency management</td>
+</tr>
+<tr>
+<td>Pipeline troubleshooting</td>
+<td>Centralized observability and diagnostics</td>
+</tr>
+<tr>
+<td>Repository-wide configuration changes</td>
+<td>Broad regression validation</td>
+</tr>
+<tr>
+<td>Build infrastructure maintenance</td>
+<td>Dedicated platform engineering ownership</td>
+</tr>
+</tbody>
+</table></div>
+<p class="impact"><strong>Business impact:</strong> Increased infrastructure costs, platform maintenance, developer waiting time and potentially reduced engineering productivity.</p>
+</section><section id="section-4" aria-labelledby="heading-4"><div class="section-heading"><span class="section-no">04</span><h2 id="heading-4">Additional engineering responsibilities</h2></div><p>The following capabilities become particularly important when implementing a monorepo while preserving application independence.</p>
+<div aria-label="Comparison table" class="table-wrap" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Capability</th>
+<th scope="col">Initial implementation effort</th>
+<th scope="col">Ongoing maintenance effort</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Independent release orchestration</td>
+<td>High</td>
+<td>High</td>
+</tr>
+<tr>
+<td>AI boundaries and access governance</td>
+<td>High</td>
+<td>High</td>
+</tr>
+<tr>
+<td>Dependency governance</td>
+<td>High</td>
+<td>High</td>
+</tr>
+<tr>
+<td>Architectural boundary enforcement</td>
+<td>High</td>
+<td>Medium–High</td>
+</tr>
+<tr>
+<td>Blast radius containment</td>
+<td>High</td>
+<td>High</td>
+</tr>
+<tr>
+<td>Team ownership and autonomy</td>
+<td>Medium</td>
+<td>High</td>
+</tr>
+<tr>
+<td>Dependency-aware CI/CD</td>
+<td>High</td>
+<td>High</td>
+</tr>
+<tr>
+<td>Remote caching infrastructure</td>
+<td>Medium–High</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Shared tooling governance</td>
+<td>Medium</td>
+<td>High</td>
+</tr>
+<tr>
+<td>Repository observability</td>
+<td>Medium</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Developer onboarding</td>
+<td>Medium</td>
+<td>Low–Medium</td>
+</tr>
+<tr>
+<td>Architecture exception management</td>
+<td>Medium</td>
+<td>High</td>
+</tr>
+</tbody>
+</table></div>
+<p>These are qualitative planning estimates. Actual effort depends on repository size, application complexity, tooling maturity and organizational structure.</p>
+</section><section id="section-5" aria-labelledby="heading-5"><div class="section-heading"><span class="section-no">05</span><h2 id="heading-5">Monorepo vs. polyrepo comparison</h2></div><div aria-label="Comparison table" class="table-wrap" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Architectural characteristic</th>
+<th scope="col">Monorepo</th>
+<th scope="col">Polyrepo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source-code isolation</td>
+<td>Requires additional controls</td>
+<td>Native repository boundary</td>
+</tr>
+<tr>
+<td>AI context isolation</td>
+<td>Requires explicit configuration</td>
+<td>Easier repository-level scoping</td>
+</tr>
+<tr>
+<td>Security permissions</td>
+<td>Often repository-wide</td>
+<td>Repository-specific</td>
+</tr>
+<tr>
+<td>Release independence</td>
+<td>Requires deliberate orchestration</td>
+<td>Naturally aligned with repository boundaries</td>
+</tr>
+<tr>
+<td>Dependency isolation</td>
+<td>Requires workspace governance</td>
+<td>Separate dependency environments</td>
+</tr>
+<tr>
+<td>Architectural boundaries</td>
+<td>Requires automated enforcement</td>
+<td>Partially supported by repository separation</td>
+</tr>
+<tr>
+<td>Team ownership</td>
+<td>Path and module-level ownership</td>
+<td>Repository-level ownership</td>
+</tr>
+<tr>
+<td>Technology flexibility</td>
+<td>Requires compatibility management</td>
+<td>Greater independence</td>
+</tr>
+<tr>
+<td>CI/CD scope</td>
+<td>Requires affected-project analysis</td>
+<td>Usually application-specific</td>
+</tr>
+<tr>
+<td>Build failure isolation</td>
+<td>Requires explicit controls</td>
+<td>Naturally more isolated</td>
+</tr>
+<tr>
+<td>Shared configuration</td>
+<td>Centralized</td>
+<td>Distributed or templated</td>
+</tr>
+<tr>
+<td>Cross-application refactoring</td>
+<td>Easier</td>
+<td>More complex</td>
+</tr>
+<tr>
+<td>Atomic cross-application changes</td>
+<td>Easier</td>
+<td>More complex</td>
+</tr>
+<tr>
+<td>Shared code discoverability</td>
+<td>Higher</td>
+<td>Lower</td>
+</tr>
+<tr>
+<td>Internal package publishing</td>
+<td>Potentially reduced</td>
+<td>Often required</td>
+</tr>
+<tr>
+<td>Cross-team collaboration</td>
+<td>Easier within shared code</td>
+<td>Requires explicit coordination</td>
+</tr>
+<tr>
+<td>Platform engineering dependency</td>
+<td>Potentially higher</td>
+<td>More distributed</td>
+</tr>
+<tr>
+<td>Organizational coupling</td>
+<td>Potentially higher</td>
+<td>Generally lower</td>
+</tr>
+<tr>
+<td>Independent modernization</td>
+<td>Requires compatibility planning</td>
+<td>Easier</td>
+</tr>
+</tbody>
+</table></div>
+</section><section id="section-6" aria-labelledby="heading-6"><div class="section-heading"><span class="section-no">06</span><h2 id="heading-6">Total cost of ownership</h2></div><p>Monorepo adoption should be evaluated as an engineering investment, including both implementation and recurring operational costs.</p>
+<div class="widget" id="calculator"><div class="widget-head"><div><h3>Monorepo total cost of ownership calculator</h3><p>Adjust the illustrative estimates to reflect your organization.</p></div><button class="secondary" id="reset-cost" type="button">Reset estimates</button></div><div class="calc-grid"><div><div class="range-row"><label for="hour0">Release engineering <output for="hour0" id="hourout0">12 hrs/month</output></label><input id="hour0" max="100" min="0" step="1" type="range" value="12"/></div><div class="range-row"><label for="hour1">AI governance <output for="hour1" id="hourout1">8 hrs/month</output></label><input id="hour1" max="100" min="0" step="1" type="range" value="8"/></div><div class="range-row"><label for="hour2">Dependency management <output for="hour2" id="hourout2">12 hrs/month</output></label><input id="hour2" max="100" min="0" step="1" type="range" value="12"/></div><div class="range-row"><label for="hour3">Architecture enforcement <output for="hour3" id="hourout3">8 hrs/month</output></label><input id="hour3" max="100" min="0" step="1" type="range" value="8"/></div><div class="range-row"><label for="hour4">Operational risk controls <output for="hour4" id="hourout4">8 hrs/month</output></label><input id="hour4" max="100" min="0" step="1" type="range" value="8"/></div><div class="range-row"><label for="hour5">Ownership and governance <output for="hour5" id="hourout5">8 hrs/month</output></label><input id="hour5" max="100" min="0" step="1" type="range" value="8"/></div><div class="range-row"><label for="hour6">CI/CD engineering <output for="hour6" id="hourout6">24 hrs/month</output></label><input id="hour6" max="100" min="0" step="1" type="range" value="24"/></div></div><div class="inputs"><label for="rate">Engineering cost ($/hour)</label><input id="rate" min="0" step="1" type="number" value="100"/><label for="savings">Monthly productivity savings (hours)</label><input id="savings" min="0" step="1" type="number" value="100"/><label for="migration">Initial implementation (hours)</label><input id="migration" min="0" step="1" type="number" value="400"/><div class="metric"><span>Additional monthly effort</span><strong id="total-hours">80 hours</strong></div></div></div><div aria-live="polite" class="metrics"><div class="metric"><span>Initial implementation cost</span><strong id="initial">$40,000</strong></div><div class="metric"><span>Annual maintenance cost</span><strong id="annual">$96,000</strong></div><div class="metric"><span>First-year total cost</span><strong id="first">$136,000</strong></div><div class="metric"><span>Annual productivity savings</span><strong id="benefit">$120,000</strong></div><div class="metric"><span>First-year net benefit</span><strong id="net-first">-$16,000</strong></div><div class="metric"><span>Recurring annual net benefit</span><strong id="net-recurring">$24,000</strong></div></div><div class="bars"><div class="bar-label">First-year cost <b id="bar-cost-label">$136,000</b></div><div class="track"><div class="bar cost" id="bar-cost" style="width:100%"></div></div><div class="bar-label">Annual savings <b id="bar-benefit-label">$120,000</b></div><div class="track"><div class="bar benefit" id="bar-benefit" style="width:88.24%"></div></div></div><p class="fineprint" id="breakeven">Recurring break-even requirement: 80 hours of productivity savings per month. Excludes licensing, additional infrastructure and incident costs.</p></div>
+</section><section id="section-7" aria-labelledby="heading-7"><div class="section-heading"><span class="section-no">07</span><h2 id="heading-7">Architectural readiness assessment</h2></div><p>Before approving monorepo adoption, the organization should demonstrate that the necessary engineering and governance capabilities exist.</p>
+<div class="widget" id="readiness"><div class="widget-head"><div><h3>Monorepo readiness checklist</h3><p aria-live="polite" id="check-count">0/16 completed</p></div><button class="secondary" id="reset-checks" type="button">Reset</button></div><progress aria-label="Readiness progress" id="check-progress" max="16" value="0"></progress><div class="check-list"><label class="check"><input id="check0" type="checkbox"/><span>Demonstrable business and engineering benefits</span></label><label class="check"><input id="check1" type="checkbox"/><span>Independent application builds</span></label><label class="check"><input id="check2" type="checkbox"/><span>Independent application deployments</span></label><label class="check"><input id="check3" type="checkbox"/><span>Independent release versioning</span></label><label class="check"><input id="check4" type="checkbox"/><span>Independent rollback capabilities</span></label><label class="check"><input id="check5" type="checkbox"/><span>Automated dependency impact analysis</span></label><label class="check"><input id="check6" type="checkbox"/><span>Automated architectural boundary enforcement</span></label><label class="check"><input id="check7" type="checkbox"/><span>AI context isolation and access controls</span></label><label class="check"><input id="check8" type="checkbox"/><span>Application-specific security permissions</span></label><label class="check"><input id="check9" type="checkbox"/><span>Dependency compatibility governance</span></label><label class="check"><input id="check10" type="checkbox"/><span>Clear application and library ownership</span></label><label class="check"><input id="check11" type="checkbox"/><span>Preservation of team autonomy</span></label><label class="check"><input id="check12" type="checkbox"/><span>Optimized CI/CD pipelines and caching</span></label><label class="check"><input id="check13" type="checkbox"/><span>Shared infrastructure resilience</span></label><label class="check"><input id="check14" type="checkbox"/><span>Dedicated platform engineering ownership</span></label><label class="check"><input id="check15" type="checkbox"/><span>Defined success metrics and operating costs</span></label></div><div class="check-status"><div aria-live="polite"><strong id="check-status">16 outstanding readiness criteria</strong><p id="check-note">Evaluate outstanding risks and implementation costs before approving adoption.</p></div><button id="copy-checks" type="button">Copy assessment</button></div><span class="fineprint" id="copy-feedback" role="status"></span></div>
+</section><section id="section-8" aria-labelledby="heading-8"><div class="section-heading"><span class="section-no">08</span><h2 id="heading-8">Recommended enterprise repository strategy</h2></div><p>A domain-aligned hybrid repository strategy should be considered instead of enforcing a single repository model across the enterprise.</p><figure class="diagram"><figcaption>Domain-aligned enterprise ecosystem</figcaption><div class="nodes domains"><div class="domain"><b>Frontend monorepo</b><div class="node"><b>Customer portal</b></div><div class="node"><b>Admin portal</b></div><div class="node good"><b>Shared libraries</b></div></div><div class="domain"><b>Commerce monorepo</b><div class="node"><b>Orders</b></div><div class="node"><b>Inventory</b></div><div class="node good"><b>Shared libraries</b></div></div></div><div class="nodes independent"><div class="node"><b>Payments</b><small>Independent repository · Own CI/CD</small></div><div class="node"><b>Data platform</b><small>Independent repository · Own CI/CD</small></div><div class="node"><b>Legacy system</b><small>Independent repository · Own CI/CD</small></div></div></figure>
+<div aria-label="Comparison table" class="table-wrap" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Scenario</th>
+<th scope="col">Recommended strategy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Closely related frontend applications</td>
+<td>Monorepo</td>
+</tr>
+<tr>
+<td>Shared design systems and UI libraries</td>
+<td>Monorepo</td>
+</tr>
+<tr>
+<td>Applications with common ownership and lifecycle</td>
+<td>Monorepo</td>
+</tr>
+<tr>
+<td>Independent product teams</td>
+<td>Polyrepo</td>
+</tr>
+<tr>
+<td>Systems with distinct regulatory requirements</td>
+<td>Polyrepo</td>
+</tr>
+<tr>
+<td>Applications with independent modernization roadmaps</td>
+<td>Polyrepo</td>
+</tr>
+<tr>
+<td>Systems requiring strict AI access isolation</td>
+<td>Polyrepo with scoped permissions</td>
+</tr>
+<tr>
+<td>Multiple independent business domains</td>
+<td>Hybrid</td>
+</tr>
+<tr>
+<td>Enterprise-wide technology ecosystem</td>
+<td>Hybrid</td>
+</tr>
+</tbody>
+</table></div>
+</section><section id="section-9" aria-labelledby="heading-9"><div class="section-heading"><span class="section-no">09</span><h2 id="heading-9">Measuring adoption success</h2></div><div aria-label="Comparison table" class="table-wrap" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">KPI</th>
+<th scope="col">Expected outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Feature delivery lead time</td>
+<td>Decrease</td>
+</tr>
+<tr>
+<td>Developer onboarding time</td>
+<td>Decrease</td>
+</tr>
+<tr>
+<td>Duplicate implementations</td>
+<td>Decrease</td>
+</tr>
+<tr>
+<td>Internal package management overhead</td>
+<td>Decrease</td>
+</tr>
+<tr>
+<td>Cross-repository coordination</td>
+<td>Decrease</td>
+</tr>
+<tr>
+<td>CI/CD execution time</td>
+<td>Maintain or improve</td>
+</tr>
+<tr>
+<td>CI/CD infrastructure costs</td>
+<td>Maintain or decrease</td>
+</tr>
+<tr>
+<td>Cross-team blocking dependencies</td>
+<td>Maintain or decrease</td>
+</tr>
+<tr>
+<td>Release coordination effort</td>
+<td>Maintain or decrease</td>
+</tr>
+<tr>
+<td>Deployment failure rate</td>
+<td>Maintain or decrease</td>
+</tr>
+<tr>
+<td>Mean time to recovery</td>
+<td>Maintain or improve</td>
+</tr>
+<tr>
+<td>Architecture violations</td>
+<td>Maintain or decrease</td>
+</tr>
+<tr>
+<td>Platform engineering overhead</td>
+<td>Justified by measurable benefits</td>
+</tr>
+<tr>
+<td>Team autonomy</td>
+<td>Maintain</td>
+</tr>
+<tr>
+<td>Developer satisfaction</td>
+<td>Increase</td>
+</tr>
+</tbody>
+</table></div>
+</section><section id="section-10" aria-labelledby="heading-10"><div class="section-heading"><span class="section-no">10</span><h2 id="heading-10">Proposed enterprise architecture position</h2></div><div class="position"><h3>Monorepo Adoption — Architectural Position</h3>
+<p>Monorepo adoption should be treated as an architectural and operating model decision rather than a source code management preference.</p>
+<p>While monorepos offer benefits in code reuse, discoverability, standardization and cross-application refactoring, they introduce significant additional responsibilities in:</p>
+<ul>
+<li>Release coordination and independent deployment management.</li>
+<li>AI context management, access control and change-scope enforcement.</li>
+<li>Dependency governance and compatibility management.</li>
+<li>Architectural and module boundary enforcement.</li>
+<li>Blast radius containment and operational resilience.</li>
+<li>Preservation of product team autonomy.</li>
+<li>CI/CD orchestration, performance and infrastructure management.</li>
+</ul>
+<p>In a polyrepo architecture, many isolation characteristics are naturally supported through repository separation. A monorepo requires deliberate investment in tooling, automation, governance and platform engineering to provide comparable isolation.</p>
+<p>Monorepo adoption should therefore not be the default enterprise repository strategy. It should be justified through measurable engineering and business benefits that outweigh both the initial implementation costs and the recurring operational overhead.</p>
+<p>A domain-aligned hybrid repository strategy is preferred where applications share meaningful business capabilities, technology stacks, development practices and ownership, while independent applications retain separate repositories.</p>
+<p>Repository consolidation must not compromise independent deployment, security boundaries, architectural integrity, operational resilience or team autonomy.</p>
+<p>The burden of justification should be on demonstrating why applications benefit from being together, rather than why they should remain separate.</p>
+</div></section><section id="section-11" aria-labelledby="heading-11"><div class="section-heading"><span class="section-no">11</span><h2 id="heading-11">Key architectural principles</h2></div><div aria-label="Comparison table" class="table-wrap" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Monorepo optimizes for</th>
+<th scope="col">Polyrepo optimizes for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Collaboration</td>
+<td>Autonomy</td>
+</tr>
+<tr>
+<td>Code sharing</td>
+<td>Isolation</td>
+</tr>
+<tr>
+<td>Coordinated change</td>
+<td>Independent evolution</td>
+</tr>
+<tr>
+<td>Standardization</td>
+<td>Technology flexibility</td>
+</tr>
+<tr>
+<td>Centralized visibility</td>
+<td>Explicit boundaries</td>
+</tr>
+<tr>
+<td>Broad AI context</td>
+<td>Scoped AI context</td>
+</tr>
+<tr>
+<td>Shared engineering infrastructure</td>
+<td>Independent operational control</td>
+</tr>
+<tr>
+<td>Atomic code changes</td>
+<td>Independent release lifecycles</td>
+</tr>
+</tbody>
+</table></div>
+<p class="recommendation"><strong>Final recommendation:</strong> Adopt monorepos selectively, not universally. An organization should not introduce artificial coupling and then invest engineering resources in recreating isolation unless the benefits of consolidation demonstrably outweigh those costs.</p>
+<p>The objective is not to minimize the number of repositories, but to maximize engineering productivity, maintainability, team autonomy and operational resilience.</p>
+</section><footer>Enterprise architecture · Repository strategy decision framework</footer></main></div><script>
+const $=id=>document.getElementById(id);const defaults=[12,8,12,8,8,8,24];const checkboxes=[...document.querySelectorAll('.check input')];const fmt=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(n);const safeNum=id=>Math.max(0,Number($(id).value)||0);function updateCost(){let hours=0;defaults.forEach((_,i)=>{const v=safeNum('hour'+i);hours+=v;$('hourout'+i).textContent=v+' hrs/month'});const r=safeNum('rate'),initial=safeNum('migration')*r,annual=hours*r*12,benefit=safeNum('savings')*r*12,first=initial+annual;const values={'initial':initial,'annual':annual,'first':first,'benefit':benefit,'net-first':benefit-first,'net-recurring':benefit-annual};Object.entries(values).forEach(([id,v])=>{$(id).textContent=fmt(v);if(id.startsWith('net-')){$(id).classList.toggle('positive',v>=0);$(id).classList.toggle('negative',v<0)}});$('total-hours').textContent=hours+' hours';$('bar-cost-label').textContent=fmt(first);$('bar-benefit-label').textContent=fmt(benefit);const max=Math.max(first,benefit,1);$('bar-cost').style.width=first/max*100+'%';$('bar-benefit').style.width=benefit/max*100+'%';$('breakeven').textContent='Recurring break-even requirement: '+hours+' hours of productivity savings per month, assuming equivalent hourly cost. Excludes licensing, additional infrastructure and incident costs.'}document.querySelectorAll('#calculator input').forEach(el=>el.addEventListener('input',updateCost));$('reset-cost').addEventListener('click',()=>{defaults.forEach((v,i)=>$('hour'+i).value=v);$('rate').value=100;$('savings').value=100;$('migration').value=400;updateCost()});function updateChecks(){const n=checkboxes.filter(c=>c.checked).length;$('check-count').textContent=n+'/16 completed';$('check-progress').value=n;$('check-status').textContent=n===16?'All proposed readiness criteria addressed.':(16-n)+' outstanding readiness criteria';$('check-note').textContent=n===16?'Proceed with a controlled pilot and measure engineering outcomes.':'Evaluate outstanding risks and implementation costs before approving adoption.';try{localStorage.setItem('mono-readiness-v1',JSON.stringify(checkboxes.map(c=>c.checked)))}catch(e){}}try{const saved=JSON.parse(localStorage.getItem('mono-readiness-v1'));if(Array.isArray(saved))checkboxes.forEach((c,i)=>c.checked=!!saved[i])}catch(e){}checkboxes.forEach(c=>c.addEventListener('change',updateChecks));$('reset-checks').addEventListener('click',()=>{checkboxes.forEach(c=>c.checked=false);updateChecks();$('copy-feedback').textContent='' });$('copy-checks').addEventListener('click',async()=>{const text=checkboxes.map(c=>(c.checked?'[x] ':'[ ] ')+c.nextElementSibling.textContent).join('\n');try{if(!navigator.clipboard)throw Error();await navigator.clipboard.writeText(text);$('copy-feedback').textContent='Assessment copied.'}catch(e){const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();if(ok){$('copy-feedback').textContent='Assessment copied.'}else{window.prompt('Copy your assessment:',text);$('copy-feedback').textContent='Copy the assessment from the dialog.'}}});$('print').addEventListener('click',()=>window.print());$('theme').addEventListener('click',()=>{const dark=document.documentElement.dataset.theme!=='dark';document.documentElement.dataset.theme=dark?'dark':'light';$('theme').textContent=dark?'Light mode':'Dark mode';$('theme').setAttribute('aria-pressed',String(dark))});if('IntersectionObserver'in window){const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+e.target.id))}})},{rootMargin:'0px 0px -70% 0px'});document.querySelectorAll('main section').forEach(s=>obs.observe(s))}updateCost();updateChecks();
+</script></body></html>
